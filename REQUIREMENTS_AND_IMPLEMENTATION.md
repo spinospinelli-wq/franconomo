@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.8
+- **Version:** 1.0.9
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -62,6 +62,10 @@ Each git commit and push must be preceded by and increment of the release (third
   - `training-section`, `training-card`, `training-header`, `training-label`, `training-toggle`, `training-inputs`, `training-silent-field`, `training-silent-label`, `training-silent-input`, `training-normal-field`, `training-normal-label`, `training-normal-input`, `training-description`
   - `silent-section`, `silent-card`, `silent-header`, `silent-label`, `silent-toggle`, `silent-inputs`, `silent-on-field`, `silent-on-label`, `silent-on-input`, `silent-off-field`, `silent-off-label`, `silent-off-input`, `silent-description`
 - Added `AGENTS.md` at repo root: new chats read `REQUIREMENTS_AND_IMPLEMENTATION.md` first
+
+## UI Improvements (v1.0.9)
+
+- Screen Wake Lock keeps the metronome sound active on smartphone when the screen goes dark; acquired on start, released on stop, re-acquired when the tab becomes visible again; gracefully ignored on unsupported browsers
 
 ## UI Improvements (v1.0.7)
 

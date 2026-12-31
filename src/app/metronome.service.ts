@@ -33,6 +33,7 @@ export class MetronomeService {
   private beatInterval = 600;
   private phase: 'silent' | 'normal' | 'on' | 'off' = 'normal';
   private phaseBarsRemaining = 0;
+  private wakeLock: WakeLockSentinel | null = null;
 
   private onAccentFlash: (() => void) | null = null;
   private onNormalFlash: (() => void) | null = null;
@@ -54,6 +55,10 @@ export class MetronomeService {
     effect(() => {
       this.beatInterval = 60000 / this.bpm();
       if (this.isPlaying()) this.restartTimer();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && this.isPlaying()) this.requestWakeLock();
     });
   }
 
@@ -195,6 +200,28 @@ export class MetronomeService {
     this.startTimer();
   }
 
+  private async requestWakeLock(): Promise<void> {
+    if (!('wakeLock' in navigator)) return;
+    try {
+      this.wakeLock = await navigator.wakeLock.request('screen');
+      this.wakeLock.addEventListener('release', () => {
+        this.wakeLock = null;
+        if (this.isPlaying()) this.requestWakeLock();
+      });
+    } catch {
+      // Wake lock not supported or denied by the user/browser
+    }
+  }
+
+  private releaseWakeLock(): void {
+    if (this.wakeLock) {
+      this.wakeLock.release().then(() => {
+        this.wakeLock = null;
+      });
+      this.wakeLock = null;
+    }
+  }
+
   start(): void {
     if (this.isPlaying()) return;
 
@@ -216,11 +243,13 @@ export class MetronomeService {
     this.isPlaying.set(true);
     this.startTimer();
     this.tick();
+    this.requestWakeLock();
   }
 
   stop(): void {
     this.isPlaying.set(false);
     this.stopTimer();
+    this.releaseWakeLock();
     this.currentBeat.set(1);
     this.currentBar.set(1);
     this.isAccent.set(true);
