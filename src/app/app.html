@@ -2,7 +2,7 @@
 
   <header class="mb-4 flex items-center justify-between" id="app-header">
     <h1 class="text-3xl font-bold text-white tracking-tight" id="app-title">Franconomo</h1>
-    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.6</span>
+    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.7</span>
   </header>
 
   <!-- Flash overlay -->
@@ -30,21 +30,29 @@
   </section>
 
   <!-- BPM large editable display -->
-  <section class="mb-2 flex items-center justify-center" id="bpm-section">
-    <div class="w-full flex items-center justify-center">
-      <input
-        id="bpm-display"
-        #bpmInput
-        type="text"
-        [value]="metro.bpm()"
-        (input)="onBpmInput($event)"
-        (click)="bpmInputFocus()"
-        class="w-full text-[5rem] font-mono font-bold text-center text-white bg-transparent border-none focus:ring-0 focus-visible:ring-0 appearance-none px-4"
-        aria-label="Valore BPM"
-        readonly
-      />
-    </div>
-  </section>
+   <section class="mb-2 flex items-center justify-center" id="bpm-section">
+     <div class="w-full flex items-center justify-center relative">
+       <input
+         id="bpm-display"
+         #bpmInput
+         type="text"
+         [value]="metro.bpm()"
+         (input)="onBpmInput($event)"
+         (click)="bpmInputFocus()"
+         class="w-full text-[5rem] font-mono font-bold text-center text-white bg-transparent border-none focus:ring-0 focus-visible:ring-0 appearance-none px-4"
+         aria-label="Valore BPM"
+         readonly
+       />
+       <div class="absolute bottom-0 right-0 text-slate-500 text-sm" id="current-bar-display">
+         {{ metro.currentBar() }}
+       </div>
+       @if (metro.trainingEnabled() && metro.randomEnabled()) {
+         <div class="absolute bottom-0 left-0 text-slate-500 text-sm">
+           {{ metro.trainingNormalRandom() }} / {{ metro.trainingSilentRandom() }}
+         </div>
+       }
+     </div>
+   </section>
 
   <!-- BPM step controls -->
   <section class="mb-6" id="bpm-controls-section">
@@ -121,20 +129,17 @@
       </div>
 
       <div class="flex items-center gap-3" id="beat-indicator">
-        <div
-          id="beat-counter"
-          class="w-24 h-24 rounded-full border-8 border-slate-700 flex items-center justify-center text-2xl font-bold text-white shadow-lg"
-          [class.border-emerald-500]="metro.isAccent()"
-          [class.border-slate-500]="!metro.isAccent()"
-          [class.scale-110]="metro.isAccent()"
-          transition-transform duration-100
-        >
-          {{ metro.currentBeat() }}
-        </div>
-        <div class="text-center text-slate-500 text-sm" id="current-bar-display">
-          Battuta {{ metro.currentBar() }}
-        </div>
-      </div>
+         <div
+           id="beat-counter"
+           class="w-24 h-24 rounded-full flex items-center justify-center shadow-lg"
+         >
+         <svg viewBox="0 0 100 100" class="w-20 h-20">
+           @for (s of pieSlices(); track $index) {
+             <path [attr.d]="s.path" [attr.fill]="metro.isPlaying() && s.active ? s.color : 'black'" />
+           }
+         </svg>
+       </div>
+     </div>
     </div>
   </section>
 

@@ -48,6 +48,29 @@ export class App implements AfterViewInit {
     }
   }
 
+  pieSlices() {
+    const n = this.metro.timeSignature();
+    const colors = ['red', 'green', 'orange', 'azure'];
+    const cur = this.metro.currentBeat();
+    const r = 40;
+    const cx = 50;
+    const cy = 50;
+    const start0 = 0;
+    const slices: { path: string; color: string; active: boolean }[] = [];
+    for (let i = 0; i < n; i++) {
+      const a0 = (start0 + (i * 360) / n) * Math.PI / 180;
+      const a1 = (start0 + ((i + 1) * 360) / n) * Math.PI / 180;
+      const x0 = cx + r * Math.sin(a0);
+      const y0 = cy - r * Math.cos(a0);
+      const x1 = cx + r * Math.sin(a1);
+      const y1 = cy - r * Math.cos(a1);
+      const large = 360 / n > 180 ? 1 : 0;
+      const path = `M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      slices.push({ path, color: colors[i], active: i + 1 === cur });
+    }
+    return slices;
+  }
+
   onBpmInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const value = Number(input.value);

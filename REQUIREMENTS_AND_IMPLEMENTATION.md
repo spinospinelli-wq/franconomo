@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.6
+- **Version:** 1.0.7
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -63,7 +63,7 @@ Each git commit and push must be preceded by and increment of the release (third
   - `silent-section`, `silent-card`, `silent-header`, `silent-label`, `silent-toggle`, `silent-inputs`, `silent-on-field`, `silent-on-label`, `silent-on-input`, `silent-off-field`, `silent-off-label`, `silent-off-input`, `silent-description`
 - Added `AGENTS.md` at repo root: new chats read `REQUIREMENTS_AND_IMPLEMENTATION.md` first
 
-## UI Improvements (v1.0.6)
+## UI Improvements (v1.0.7)
 
 - Merged `training-card` and `silent-card` into one `allenamento-card` (`id="allenamento-section"`)
 - Two switches: `Allenamento` (main) and `Random`. Random toggle disabled (gray) when Allenamento off; clickable on/off when Allenamento on; does not auto-enable
@@ -73,3 +73,7 @@ Each git commit and push must be preceded by and increment of the release (third
 - Training starts with **normal bars** at start (not silent bars)
 - Card border emerald + label emerald when Allenamento is on
 - Allenamento toggle background emerald when on, slate when off
+- Moved `current-bar-display` into bottom-right of `bpm-display`, removed "Battuta" label
+- Replaced beat number with pie chart (3/4 or 4/4 slices), current beat colored, others black when stopped
+- Turning Allenamento off while playing in silent mode switches immediately to normal mode
+- Show randomized normal/silent bar counts in bottom-left of bpm meter when training+random

@@ -15,6 +15,8 @@ export class MetronomeService {
   readonly trainingEnabled = signal(false);
   readonly trainingSilentBars = signal(4);
   readonly trainingNormalBars = signal(4);
+  readonly trainingSilentRandom = signal(0);
+  readonly trainingNormalRandom = signal(0);
 
   readonly silentEnabled = signal(false);
   readonly silentOnBars = signal(2);
@@ -147,8 +149,8 @@ export class MetronomeService {
         this.phase = this.phase === 'silent' ? 'normal' : 'silent';
         this.phaseBarsRemaining =
           this.phase === 'silent'
-            ? this.randomizeBarCount(this.trainingSilentBars())
-            : this.randomizeBarCount(this.trainingNormalBars());
+            ? (() => { const v = this.randomizeBarCount(this.trainingSilentBars()); this.trainingSilentRandom.set(v); return v; })()
+            : (() => { const v = this.randomizeBarCount(this.trainingNormalBars()); this.trainingNormalRandom.set(v); return v; })();
       } else if (this.mode() === 'silent') {
         this.phase = this.phase === 'on' ? 'off' : 'on';
         this.phaseBarsRemaining =
@@ -198,7 +200,9 @@ export class MetronomeService {
 
     if (this.trainingEnabled()) {
       this.phase = 'normal';
-      this.phaseBarsRemaining = this.randomizeBarCount(this.trainingNormalBars());
+      const n = this.randomizeBarCount(this.trainingNormalBars());
+      this.trainingNormalRandom.set(n);
+      this.phaseBarsRemaining = n;
     } else if (this.silentEnabled()) {
       this.phase = 'on';
       this.phaseBarsRemaining = this.randomizeBarCount(this.silentOnBars());
@@ -246,7 +250,10 @@ export class MetronomeService {
   setTraining(enabled: boolean): void {
     this.trainingEnabled.set(enabled);
     if (enabled) this.mode.set('training');
-    else if (this.mode() === 'training') this.mode.set('normal');
+    else {
+      if (this.mode() === 'training' || this.mode() === 'silent') this.mode.set('normal');
+      this.phase = 'normal';
+    }
     if (this.isPlaying()) this.restartTimer();
   }
 
