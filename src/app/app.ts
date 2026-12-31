@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MetronomeService } from './metronome.service';
 
@@ -8,7 +8,7 @@ import { MetronomeService } from './metronome.service';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
+export class App implements AfterViewInit {
   readonly metro = inject(MetronomeService);
 
   readonly bpmInput = signal('');
@@ -20,11 +20,22 @@ export class App {
   flashAccent = signal(false);
   flashNormal = signal(false);
 
+  @ViewChild('bpmInput') bpmInputEl!: ElementRef<HTMLInputElement>;
+
   constructor() {
     this.metro.setFlashHandlers(
       () => this.triggerFlash(true),
       () => this.triggerFlash(false),
     );
+  }
+
+  ngAfterViewInit(): void {
+    this.bpmInputEl.nativeElement.focus();
+  }
+
+  bpmInputFocus(): void {
+    this.bpmInputEl.nativeElement.focus();
+    this.bpmInputEl.nativeElement.select();
   }
 
   private triggerFlash(accent: boolean): void {

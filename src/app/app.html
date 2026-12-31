@@ -1,7 +1,7 @@
-<div class="min-h-screen bg-slate-950 text-slate-100 p-4 flex flex-col">
+<div class="min-h-screen bg-slate-950 text-slate-100 p-2 flex flex-col">
 
-  <header class="mb-8">
-    <h1 class="text-4xl font-bold text-white tracking-tight">Franconomo</h1>
+  <header class="mb-4">
+    <h1 class="text-3xl font-bold text-white tracking-tight">Franconomo</h1>
   </header>
 
   <!-- Flash overlay -->
@@ -12,17 +12,17 @@
   ></div>
 
   <!-- Main transport -->
-  <section class="mb-10">
+  <section class="mb-6">
     <button
       type="button"
-      class="w-full min-h-[120px] rounded-2xl text-6xl font-bold transition-all duration-200"
+      class="w-full min-h-[100px] rounded-2xl text-5xl font-bold transition-all duration-200"
       [class.bg-emerald-600]="!metro.isPlaying()"
       [class.bg-emerald-500]="metro.isPlaying()"
       [class.text-white]="true"
       (click)="metro.toggle()"
-      aria-label="Metronome on/off"
+      aria-label="Metronome accendi/spegni"
     >
-      {{ metro.isPlaying() ? 'STOP' : 'START' }}
+      {{ metro.isPlaying() ? 'FERMA' : 'AVVIA' }}
     </button>
   </section>
 
@@ -30,81 +30,82 @@
   <section class="mb-2 flex items-center justify-center">
     <div class="w-full flex items-center justify-center">
       <input
-        type="number"
-        min="40"
-        max="240"
+        #bpmInput
+        type="text"
         [value]="metro.bpm()"
         (input)="onBpmInput($event)"
-        class="w-full text-[8rem] font-mono font-bold text-center text-white bg-transparent border-none focus:ring-0 focus-visible:ring-0 appearance-none caret-transparent px-4"
-        aria-label="BPM value"
+        (click)="bpmInputFocus()"
+        class="w-full text-[5rem] font-mono font-bold text-center text-white bg-transparent border-none focus:ring-0 focus-visible:ring-0 appearance-none px-4"
+        aria-label="Valore BPM"
+        readonly
       />
     </div>
   </section>
 
   <!-- BPM step controls -->
-  <section class="mb-8">
-    <div class="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          class="min-h-[70px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-3xl font-bold text-white hover:border-emerald-500 transition-colors"
-          (click)="metro.adjustBpm(-10)"
-          aria-label="Decrease BPM by 10"
-        >
-          −10
-        </button>
-        <button
-          type="button"
-          class="min-h-[70px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-3xl font-bold text-white hover:border-emerald-500 transition-colors"
-          (click)="metro.adjustBpm(-1)"
-          aria-label="Decrease BPM by 1"
-        >
-          −1
-        </button>
-        <button
-          type="button"
-          class="min-h-[70px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-3xl font-bold text-white hover:border-emerald-500 transition-colors"
-          (click)="metro.adjustBpm(1)"
-          aria-label="Increase BPM by 1"
-        >
-          +1
-        </button>
-        <button
-          type="button"
-          class="min-h-[70px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-3xl font-bold text-white hover:border-emerald-500 transition-colors"
-          (click)="metro.adjustBpm(10)"
-          aria-label="Increase BPM by 10"
-        >
-          +10
-        </button>
-      </div>
-    </section>
+  <section class="mb-6">
+    <div class="grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        class="min-h-[60px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-2xl font-bold text-white hover:border-emerald-500 transition-colors"
+        (click)="metro.adjustBpm(-10)"
+        aria-label="Diminuisci BPM di 10"
+      >
+        −10
+      </button>
+      <button
+        type="button"
+        class="min-h-[60px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-2xl font-bold text-white hover:border-emerald-500 transition-colors"
+        (click)="metro.adjustBpm(-1)"
+        aria-label="Diminuisci BPM di 1"
+      >
+        −1
+      </button>
+      <button
+        type="button"
+        class="min-h-[60px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-2xl font-bold text-white hover:border-emerald-500 transition-colors"
+        (click)="metro.adjustBpm(1)"
+        aria-label="Aumenta BPM di 1"
+      >
+        +1
+      </button>
+      <button
+        type="button"
+        class="min-h-[60px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-2xl font-bold text-white hover:border-emerald-500 transition-colors"
+        (click)="metro.adjustBpm(10)"
+        aria-label="Aumenta BPM di 10"
+      >
+        +10
+      </button>
+    </div>
+  </section>
 
   <!-- Time signature -->
-  <section class="mb-8">
+  <section class="mb-6">
     <div class="flex items-center justify-center gap-4">
-      <span class="text-slate-400 text-lg font-medium">Time signature</span>
+      <span class="text-slate-400 text-lg font-medium">Metrica</span>
       <div class="flex border-4 border-slate-700 rounded-2xl bg-slate-900">
         <button
           type="button"
-          class="min-h-[70px] min-w-[100px] text-3xl font-bold text-white transition-colors"
+          class="min-h-[60px] min-w-[100px] text-2xl font-bold text-white transition-colors"
           [class.bg-emerald-600]="metro.timeSignature() === 3"
           [class.bg-slate-900]="metro.timeSignature() !== 3"
           [class.border-b-4]="metro.timeSignature() === 3"
           [class.border-b-transparent]="metro.timeSignature() !== 3"
           (click)="metro.setTimeSignature(3)"
-          aria-label="3/4 time signature"
+          aria-label="Metrica 3/4"
         >
           3/4
         </button>
         <button
           type="button"
-          class="min-h-[70px] min-w-[100px] text-3xl font-bold text-white transition-colors"
+          class="min-h-[60px] min-w-[100px] text-2xl font-bold text-white transition-colors"
           [class.bg-emerald-600]="metro.timeSignature() === 4"
           [class.bg-slate-900]="metro.timeSignature() !== 4"
           [class.border-b-4]="metro.timeSignature() === 4"
           [class.border-b-transparent]="metro.timeSignature() !== 4"
           (click)="metro.setTimeSignature(4)"
-          aria-label="4/4 time signature"
+          aria-label="Metrica 4/4"
         >
           4/4
         </button>
@@ -113,9 +114,9 @@
   </section>
 
   <!-- Beat indicator -->
-  <section class="mb-8">
+  <section class="mb-6">
     <div class="flex items-center justify-center gap-3">
-      <span class="text-slate-400 text-lg font-medium">Beat</span>
+      <span class="text-slate-400 text-lg font-medium">Battito</span>
       <div
         class="w-24 h-24 rounded-full border-8 border-slate-700 flex items-center justify-center text-2xl font-bold text-white shadow-lg"
         [class.border-emerald-500]="metro.isAccent()"
@@ -127,21 +128,21 @@
       </div>
     </div>
     <div class="text-center text-slate-500 text-sm mt-2">
-      Bar {{ metro.currentBar() }}
+      Battuta {{ metro.currentBar() }}
     </div>
   </section>
 
   <!-- Training function -->
-  <section class="mb-8">
-    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-6">
-      <div class="flex items-center justify-between mb-6">
-        <span class="text-xl font-bold text-white">Training</span>
+  <section class="mb-6">
+    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xl font-bold text-white">Allenamento</span>
         <button
           type="button"
           class="relative w-14 h-8 bg-slate-700 rounded-full transition-colors focus:outline-none"
           [class.bg-emerald-600]="metro.trainingEnabled()"
           (click)="metro.setTraining(!metro.trainingEnabled())"
-          aria-label="Training mode on/off"
+          aria-label="Modalità allenamento accendi/spegni"
         >
           <span
             class="block w-6 h-6 rounded-full bg-white absolute top-1 transition-all duration-300"
@@ -154,46 +155,46 @@
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-slate-400 text-sm font-medium mb-2">Silent bars (random)</label>
+          <label class="block text-slate-400 text-sm font-medium mb-2">Battute silenziose (casuali)</label>
           <input
             type="number"
             min="1"
             [value]="metro.trainingSilentBars()"
             (input)="onTrainingSilentInput($event)"
             class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Training silent bars"
+            aria-label="Allenamento battute silenziose"
           />
         </div>
         <div>
-          <label class="block text-slate-400 text-sm font-medium mb-2">Normal bars (random)</label>
+          <label class="block text-slate-400 text-sm font-medium mb-2">Battute normali (casuali)</label>
           <input
             type="number"
             min="1"
             [value]="metro.trainingNormalBars()"
             (input)="onTrainingNormalInput($event)"
             class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Training normal bars"
+            aria-label="Allenamento battute normali"
           />
         </div>
       </div>
 
       <p class="text-slate-500 text-sm mt-4">
-        Silent bars play no sound and show no flash. Timing continues internally.
+        Le battute silenziose non fanno suono né lampeggio. Il tempo continua internamente.
       </p>
     </div>
   </section>
 
   <!-- Silent mode -->
-  <section class="mb-8">
-    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-6">
-      <div class="flex items-center justify-between mb-6">
-        <span class="text-xl font-bold text-white">Silent mode</span>
+  <section class="mb-6">
+    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-xl font-bold text-white">Modalità silenziosa</span>
         <button
           type="button"
           class="relative w-14 h-8 bg-slate-700 rounded-full transition-colors focus:outline-none"
           [class.bg-emerald-600]="metro.silentEnabled()"
           (click)="metro.setSilentMode(!metro.silentEnabled())"
-          aria-label="Silent mode on/off"
+          aria-label="Modalità silenziosa accendi/spegni"
         >
           <span
             class="block w-6 h-6 rounded-full bg-white absolute top-1 transition-all duration-300"
@@ -206,31 +207,31 @@
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label class="block text-slate-400 text-sm font-medium mb-2">On bars (sound+flash)</label>
+          <label class="block text-slate-400 text-sm font-medium mb-2">Battute attive (suono+flash)</label>
           <input
             type="number"
             min="1"
             [value]="metro.silentOnBars()"
             (input)="onSilentOnInput($event)"
             class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Silent mode on bars"
+            aria-label="Silenzioso battute attive"
           />
         </div>
         <div>
-          <label class="block text-slate-400 text-sm font-medium mb-2">Off bars (silent)</label>
+          <label class="block text-slate-400 text-sm font-medium mb-2">Battute spente (silenzio)</label>
           <input
             type="number"
             min="1"
             [value]="metro.silentOffBars()"
             (input)="onSilentOffInput($event)"
             class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Silent mode off bars"
+            aria-label="Silenzioso battute spente"
           />
         </div>
       </div>
 
       <p class="text-slate-500 text-sm mt-4">
-        Alternates between N bars with sound/flash and M silent bars.
+        Alterna N battute con suono/flash e M battute silenziose.
       </p>
     </div>
   </section>
