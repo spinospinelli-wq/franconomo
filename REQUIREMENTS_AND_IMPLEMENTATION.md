@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.4
+- **Version:** 1.0.5
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -45,7 +45,7 @@ Each step must be validated with the user before proceeding to the next.
 
 Each git commit and push must be preceded by and increment of the release (third element of the semantic version).
 
-## UI Improvements (v1.0.4)
+## UI Improvements (v1.0.5)
 
 - Repeatable tests added for MetronomeService (`src/app/metronome.service.spec.ts`, 26 tests) using Vitest + jsdom
 - Version `1.0.3` shown to the right of the Franconomo label (`id="app-version"`)
@@ -61,3 +61,4 @@ Each git commit and push must be preceded by and increment of the release (third
   - `beat-indicator`, `beat-counter`, `current-bar-display`
   - `training-section`, `training-card`, `training-header`, `training-label`, `training-toggle`, `training-inputs`, `training-silent-field`, `training-silent-label`, `training-silent-input`, `training-normal-field`, `training-normal-label`, `training-normal-input`, `training-description`
   - `silent-section`, `silent-card`, `silent-header`, `silent-label`, `silent-toggle`, `silent-inputs`, `silent-on-field`, `silent-on-label`, `silent-on-input`, `silent-off-field`, `silent-off-label`, `silent-off-input`, `silent-description`
+- Added `AGENTS.md` at repo root: new chats read `REQUIREMENTS_AND_IMPLEMENTATION.md` first
