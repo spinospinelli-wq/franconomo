@@ -1,0 +1,17 @@
+.flash-accent {
+  animation: flashAccent 120ms ease-out;
+}
+
+.flash-normal {
+  animation: flashNormal 80ms ease-out;
+}
+
+@keyframes flashAccent {
+  0% { background: rgba(255, 255, 255, 0.35); }
+  100% { background: transparent; }
+}
+
+@keyframes flashNormal {
+  0% { background: rgba(255, 255, 255, 0.15); }
+  100% { background: transparent; }
+}

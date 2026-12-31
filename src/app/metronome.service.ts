@@ -1,0 +1,264 @@
+import { effect, Injectable, signal } from '@angular/core';
+
+export type TimeSignature = 3 | 4;
+export type MetroMode = 'normal' | 'training' | 'silent';
+
+@Injectable({ providedIn: 'root' })
+export class MetronomeService {
+  private readonly audioCtx = new (window.AudioContext ||
+    (window as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
+
+  readonly bpm = signal(100);
+  readonly timeSignature = signal<TimeSignature>(4);
+  readonly mode = signal<MetroMode>('normal');
+
+  readonly trainingEnabled = signal(false);
+  readonly trainingSilentBars = signal(4);
+  readonly trainingNormalBars = signal(4);
+
+  readonly silentEnabled = signal(false);
+  readonly silentOnBars = signal(2);
+  readonly silentOffBars = signal(2);
+
+  readonly isPlaying = signal(false);
+  readonly currentBeat = signal(1);
+  readonly currentBar = signal(1);
+  readonly isAccent = signal(true);
+  readonly isSilentBeat = signal(false);
+
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private beatInterval = 600;
+  private phase: 'silent' | 'normal' | 'on' | 'off' = 'normal';
+  private phaseBarsRemaining = 0;
+
+  private onAccentFlash: (() => void) | null = null;
+  private onNormalFlash: (() => void) | null = null;
+
+  constructor() {
+    this.loadPersisted();
+
+    effect(() => localStorage.setItem('franconomo_bpm', String(this.bpm())));
+    effect(() => localStorage.setItem('franconomo_ts', String(this.timeSignature())));
+    effect(() => localStorage.setItem('franconomo_mode', this.mode()));
+    effect(() => localStorage.setItem('franconomo_training', String(this.trainingEnabled())));
+    effect(() => localStorage.setItem('franconomo_tsb', String(this.trainingSilentBars())));
+    effect(() => localStorage.setItem('franconomo_tnb', String(this.trainingNormalBars())));
+    effect(() => localStorage.setItem('franconomo_silent', String(this.silentEnabled())));
+    effect(() => localStorage.setItem('franconomo_sob', String(this.silentOnBars())));
+    effect(() => localStorage.setItem('franconomo_sofb', String(this.silentOffBars())));
+
+    effect(() => {
+      this.beatInterval = 60000 / this.bpm();
+      if (this.isPlaying()) this.restartTimer();
+    });
+  }
+
+  private loadPersisted(): void {
+    const get = (key: string, def: string): string =>
+      localStorage.getItem(key) ?? def;
+
+    const bpm = Number(get('franconomo_bpm', '100'));
+    if (Number.isFinite(bpm)) this.bpm.set(Math.min(240, Math.max(40, Math.round(bpm))));
+
+    const tsRaw = get('franconomo_ts', '4');
+    const ts: TimeSignature = (tsRaw === '3' ? 3 : 4);
+    this.timeSignature.set(ts);
+
+    const modeRaw = get('franconomo_mode', 'normal');
+    const mode = modeRaw === 'normal' || modeRaw === 'training' || modeRaw === 'silent' ? modeRaw : 'normal';
+    this.mode.set(mode);
+
+    this.trainingEnabled.set(get('franconomo_training', 'false') === 'true');
+    this.trainingSilentBars.set(Math.max(1, Number(get('franconomo_tsb', '4')) || 4));
+    this.trainingNormalBars.set(Math.max(1, Number(get('franconomo_tnb', '4')) || 4));
+
+    this.silentEnabled.set(get('franconomo_silent', 'false') === 'true');
+    this.silentOnBars.set(Math.max(1, Number(get('franconomo_sob', '2')) || 2));
+    this.silentOffBars.set(Math.max(1, Number(get('franconomo_sofb', '2')) || 2));
+  }
+
+  setFlashHandlers(accent: () => void, normal: () => void) {
+    this.onAccentFlash = accent;
+    this.onNormalFlash = normal;
+  }
+
+  private playSound(accent: boolean): void {
+    try {
+      const ctx = this.audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      const freq = accent ? 880 : 440;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch {
+      // Audio may be blocked by browser; silently ignore
+    }
+  }
+
+  private flash(accent: boolean): void {
+    if (accent && this.onAccentFlash) this.onAccentFlash();
+    else if (!accent && this.onNormalFlash) this.onNormalFlash();
+  }
+
+  private tick(): void {
+    let beat = this.currentBeat() + 1;
+    let bar = this.currentBar();
+    let accent = false;
+
+    if (beat > this.timeSignature()) {
+      beat = 1;
+      bar += 1;
+      this.advancePhase();
+    }
+
+    accent = beat === 1;
+
+    this.currentBeat.set(beat);
+    this.currentBar.set(bar);
+    this.isAccent.set(accent);
+
+    const silent = this.isSilentBeat();
+    if (!silent) {
+      this.playSound(accent);
+      this.flash(accent);
+    }
+  }
+
+  private advancePhase(): void {
+    if (!this.trainingEnabled() && !this.silentEnabled()) return;
+
+    this.phaseBarsRemaining -= 1;
+
+    if (this.phaseBarsRemaining <= 0) {
+      if (this.mode() === 'training') {
+        this.phase = this.phase === 'silent' ? 'normal' : 'silent';
+        this.phaseBarsRemaining =
+          this.phase === 'silent'
+            ? this.randomInt(1, this.trainingSilentBars())
+            : this.randomInt(1, this.trainingNormalBars());
+      } else if (this.mode() === 'silent') {
+        this.phase = this.phase === 'on' ? 'off' : 'on';
+        this.phaseBarsRemaining =
+          this.phase === 'on' ? this.silentOnBars() : this.silentOffBars();
+      }
+    }
+
+    this.updateSilentBeat();
+  }
+
+  private updateSilentBeat(): void {
+    let silent = false;
+    if (this.mode() === 'training' && this.phase === 'silent') silent = true;
+    if (this.mode() === 'silent' && this.phase === 'off') silent = true;
+    this.isSilentBeat.set(silent);
+  }
+
+  private randomInt(min: number, max: number): number {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  private startTimer(): void {
+    this.stopTimer();
+    this.timer = setInterval(() => this.tick(), this.beatInterval);
+  }
+
+  private stopTimer(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
+    }
+  }
+
+  private restartTimer(): void {
+    this.stopTimer();
+    this.startTimer();
+  }
+
+  start(): void {
+    if (this.isPlaying()) return;
+
+    if (this.trainingEnabled()) {
+      this.phase = 'silent';
+      this.phaseBarsRemaining = this.randomInt(1, this.trainingSilentBars());
+    } else if (this.silentEnabled()) {
+      this.phase = 'on';
+      this.phaseBarsRemaining = this.silentOnBars();
+    } else {
+      this.phase = 'normal';
+    }
+    this.updateSilentBeat();
+
+    this.isPlaying.set(true);
+    this.startTimer();
+    this.tick();
+  }
+
+  stop(): void {
+    this.isPlaying.set(false);
+    this.stopTimer();
+    this.currentBeat.set(1);
+    this.currentBar.set(1);
+    this.isAccent.set(true);
+    this.isSilentBeat.set(false);
+    this.phase = 'normal';
+    this.phaseBarsRemaining = 0;
+  }
+
+  toggle(): void {
+    if (this.isPlaying()) this.stop();
+    else this.start();
+  }
+
+  setBpm(value: number): void {
+    this.bpm.set(Math.min(240, Math.max(40, Math.round(value))));
+  }
+
+  adjustBpm(delta: number): void {
+    this.setBpm(this.bpm() + delta);
+  }
+
+  setTimeSignature(sig: TimeSignature): void {
+    this.timeSignature.set(sig);
+    if (this.isPlaying()) this.currentBeat.set(1);
+  }
+
+  setTraining(enabled: boolean): void {
+    this.trainingEnabled.set(enabled);
+    if (enabled) this.mode.set('training');
+    else if (this.mode() === 'training') this.mode.set('normal');
+    if (this.isPlaying()) this.restartTimer();
+  }
+
+  setTrainingSilentBars(value: number): void {
+    this.trainingSilentBars.set(Math.max(1, Math.round(value)));
+  }
+
+  setTrainingNormalBars(value: number): void {
+    this.trainingNormalBars.set(Math.max(1, Math.round(value)));
+  }
+
+  setSilentMode(enabled: boolean): void {
+    this.silentEnabled.set(enabled);
+    if (enabled) this.mode.set('silent');
+    else if (this.mode() === 'silent') this.mode.set('normal');
+    if (this.isPlaying()) this.restartTimer();
+  }
+
+  setSilentOnBars(value: number): void {
+    this.silentOnBars.set(Math.max(1, Math.round(value)));
+  }
+
+  setSilentOffBars(value: number): void {
+    this.silentOffBars.set(Math.max(1, Math.round(value)));
+  }
+}
