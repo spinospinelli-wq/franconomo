@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.9
+- **Version:** 1.0.10
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -81,3 +81,7 @@ Each git commit and push must be preceded by and increment of the release (third
 - Replaced beat number with pie chart (3/4 or 4/4 slices), current beat colored, others black when stopped
 - Turning Allenamento off while playing in silent mode switches immediately to normal mode
 - Show randomized normal/silent bar counts in bottom-left of bpm meter when training+random
+
+## UI Improvements (v1.0.10)
+
+- Replaced favicon with a big green "F" icon (favicon.ico + favicon.svg)
