@@ -14,7 +14,7 @@
   ></div>
 
   <!-- Main transport -->
-  <section class="mb-6" id="transport-section">
+  <section class="mb-0" id="transport-section">
     <button
       id="play-pause-button"
       type="button"
@@ -30,7 +30,7 @@
   </section>
 
   <!-- BPM large editable display -->
-   <section class="mb-2 flex items-center justify-center" id="bpm-section">
+   <section class="mb-0 flex items-center justify-center" id="bpm-section">
      <div class="w-full flex items-center justify-center relative">
        <input
          id="bpm-display"
@@ -55,7 +55,7 @@
    </section>
 
   <!-- BPM step controls -->
-  <section class="mb-6" id="bpm-controls-section">
+  <section class="mb-0" id="bpm-controls-section">
     <div class="grid grid-cols-2 gap-2" id="bpm-controls-grid">
       <button
         id="bpm-decrement-10"
@@ -97,7 +97,7 @@
   </section>
 
   <!-- Time signature + beat counter -->
-  <section class="mb-6" id="time-signature-section">
+  <section class="mb-0" id="time-signature-section">
     <div class="flex items-center justify-center gap-8" id="time-signature-row">
       <div class="flex border-4 border-slate-700 rounded-2xl bg-slate-900" id="time-signature-selector">
         <button
@@ -144,7 +144,7 @@
   </section>
 
   <!-- Allenamento (merged training + silent) -->
-  <section class="mb-6" id="allenamento-section">
+  <section class="mb-0" id="allenamento-section">
     <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4" id="allenamento-card"
       [class.border-emerald-500]="metro.trainingEnabled()">
       <div class="flex items-center justify-between mb-4" id="allenamento-header">
