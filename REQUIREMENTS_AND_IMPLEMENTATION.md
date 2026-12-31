@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.7
+- **Version:** 1.0.8
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`

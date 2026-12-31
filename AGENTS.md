@@ -34,3 +34,6 @@ Angular 22.3.2, Tailwind CSS 4, standalone components, TypeScript, Vitest + jsdo
 ## Clarification policy
 
 When a request is ambiguous, ask for clarification before implementing.
+
+## IMPORTANT
+- ALWAYS ask for user verification before committing and pushing.
