@@ -2,7 +2,7 @@
 
   <header class="mb-4 flex items-center justify-between" id="app-header">
     <h1 class="text-3xl font-bold text-white tracking-tight" id="app-title">Franconomo</h1>
-    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.5</span>
+    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.6</span>
   </header>
 
   <!-- Flash overlay -->
@@ -138,18 +138,22 @@
     </div>
   </section>
 
-  <!-- Training function -->
-  <section class="mb-6" id="training-section">
-    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4" id="training-card">
-      <div class="flex items-center justify-between mb-4" id="training-header">
-        <span class="text-xl font-bold text-white" id="training-label">Allenamento</span>
+  <!-- Allenamento (merged training + silent) -->
+  <section class="mb-6" id="allenamento-section">
+    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4" id="allenamento-card"
+      [class.border-emerald-500]="metro.trainingEnabled()">
+      <div class="flex items-center justify-between mb-4" id="allenamento-header">
+        <span class="text-xl font-bold" id="allenamento-label"
+          [class.text-emerald-400]="metro.trainingEnabled()"
+          [class.text-white]="!metro.trainingEnabled()">Allenamento</span>
         <button
-          id="training-toggle"
+          id="allenamento-toggle"
           type="button"
-          class="relative w-14 h-8 bg-slate-700 rounded-full transition-colors focus:outline-none"
+          class="relative w-14 h-8 rounded-full transition-colors focus:outline-none"
           [class.bg-emerald-600]="metro.trainingEnabled()"
+          [class.bg-slate-700]="!metro.trainingEnabled()"
           (click)="metro.setTraining(!metro.trainingEnabled())"
-          aria-label="Modalità allenamento accendi/spegni"
+          aria-label="Allenamento accendi/spegni"
         >
           <span
             class="block w-6 h-6 rounded-full bg-white absolute top-1 transition-all duration-300"
@@ -160,23 +164,34 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-4" id="training-inputs">
-        <div id="training-silent-field">
-          <label class="block text-slate-400 text-sm font-medium mb-2" id="training-silent-label">Battute silenziose (casuali)</label>
+      <div class="flex items-center justify-between mb-4" id="allenamento-random-row">
+        <span class="text-sm text-slate-400" id="allenamento-random-label">Random</span>
+        <button
+          id="allenamento-random-toggle"
+          type="button"
+          class="relative w-14 h-8 rounded-full transition-colors focus:outline-none"
+          [class.bg-slate-700]="!metro.trainingEnabled()"
+          [class.bg-emerald-600]="metro.trainingEnabled() && metro.randomEnabled()"
+          [class.bg-slate-900]="metro.trainingEnabled() && !metro.randomEnabled()"
+          [class.opacity-50]="!metro.trainingEnabled()"
+          [class.cursor-not-allowed]="!metro.trainingEnabled()"
+          (click)="metro.trainingEnabled() && metro.setRandom(!metro.randomEnabled())"
+          aria-label="Attive/Spente casuali accendi/spegni"
+        >
+          <span
+            class="block w-6 h-6 rounded-full bg-white absolute top-1 transition-all duration-300"
+            [class.translate-x-6]="metro.trainingEnabled() && metro.randomEnabled()"
+            [class.translate-x-1]="!(metro.trainingEnabled() && metro.randomEnabled())"
+            aria-hidden="true"
+          ></span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4" id="allenamento-inputs">
+        <div id="allenamento-normal-field">
+          <label class="block text-slate-400 text-sm font-medium mb-2" id="allenamento-normal-label">Battute normali</label>
           <input
-            id="training-silent-input"
-            type="number"
-            min="1"
-            [value]="metro.trainingSilentBars()"
-            (input)="onTrainingSilentInput($event)"
-            class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Allenamento battute silenziose"
-          />
-        </div>
-        <div id="training-normal-field">
-          <label class="block text-slate-400 text-sm font-medium mb-2" id="training-normal-label">Battute normali (casuali)</label>
-          <input
-            id="training-normal-input"
+            id="allenamento-normal-input"
             type="number"
             min="1"
             [value]="metro.trainingNormalBars()"
@@ -185,65 +200,22 @@
             aria-label="Allenamento battute normali"
           />
         </div>
-      </div>
-
-      <p class="text-slate-500 text-sm mt-4" id="training-description">
-        Le battute silenziose non fanno suono né lampeggio. Il tempo continua internamente.
-      </p>
-    </div>
-  </section>
-
-  <!-- Silent mode -->
-  <section class="mb-6" id="silent-section">
-    <div class="bg-slate-900 border-4 border-slate-700 rounded-2xl p-4" id="silent-card">
-      <div class="flex items-center justify-between mb-4" id="silent-header">
-        <span class="text-xl font-bold text-white" id="silent-label">Modalità silenziosa</span>
-        <button
-          id="silent-toggle"
-          type="button"
-          class="relative w-14 h-8 bg-slate-700 rounded-full transition-colors focus:outline-none"
-          [class.bg-emerald-600]="metro.silentEnabled()"
-          (click)="metro.setSilentMode(!metro.silentEnabled())"
-          aria-label="Modalità silenziosa accendi/spegni"
-        >
-          <span
-            class="block w-6 h-6 rounded-full bg-white absolute top-1 transition-all duration-300"
-            [class.translate-x-6]="metro.silentEnabled()"
-            [class.translate-x-1]="!metro.silentEnabled()"
-            aria-hidden="true"
-          ></span>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4" id="silent-inputs">
-        <div id="silent-on-field">
-          <label class="block text-slate-400 text-sm font-medium mb-2" id="silent-on-label">Battute attive (suono+flash)</label>
+        <div id="allenamento-silent-field">
+          <label class="block text-slate-400 text-sm font-medium mb-2" id="allenamento-silent-label">Battute silenziose</label>
           <input
-            id="silent-on-input"
+            id="allenamento-silent-input"
             type="number"
             min="1"
-            [value]="metro.silentOnBars()"
-            (input)="onSilentOnInput($event)"
+            [value]="metro.trainingSilentBars()"
+            (input)="onTrainingSilentInput($event)"
             class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Silenzioso battute attive"
-          />
-        </div>
-        <div id="silent-off-field">
-          <label class="block text-slate-400 text-sm font-medium mb-2" id="silent-off-label">Battute spente (silenzio)</label>
-          <input
-            id="silent-off-input"
-            type="number"
-            min="1"
-            [value]="metro.silentOffBars()"
-            (input)="onSilentOffInput($event)"
-            class="w-full min-h-[60px] text-2xl font-bold text-center text-white bg-slate-950 border-4 border-slate-700 rounded-xl focus:border-emerald-500 focus:outline-none"
-            aria-label="Silenzioso battute spente"
+            aria-label="Allenamento battute silenziose"
           />
         </div>
       </div>
 
-      <p class="text-slate-500 text-sm mt-4" id="silent-description">
-        Alterna N battute con suono/flash e M battute silenziose.
+      <p class="text-slate-500 text-sm mt-4" id="allenamento-description">
+        Le battute silenziose non fanno suono né lampeggio. Il tempo continua internamente. Con Random attivo, le battute variano casualmente ±100%.
       </p>
     </div>
   </section>

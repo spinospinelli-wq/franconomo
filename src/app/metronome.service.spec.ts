@@ -213,9 +213,16 @@ describe('MetronomeService', () => {
   });
 
   describe('current beat progression', () => {
-    it('advances beat on start via tick', () => {
+    it('starts on accented beat 1', () => {
       service.start();
-      expect(service.currentBeat()).toBe(2);
+      expect(service.currentBeat()).toBe(1);
+      service.stop();
+    });
+
+    it('regression: first beat on start is accented beat 1 not beat 2', () => {
+      service.start();
+      expect(service.currentBeat()).toBe(1);
+      expect(service.isAccent()).toBe(true);
       service.stop();
     });
   });

@@ -30,3 +30,7 @@ Angular 22.3.2, Tailwind CSS 4, standalone components, TypeScript, Vitest + jsdo
 
 - `npm test` - run Vitest
 - `npm run build` - production build
+
+## Clarification policy
+
+When a request is ambiguous, ask for clarification before implementing.

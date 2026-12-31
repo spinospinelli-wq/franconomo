@@ -19,6 +19,7 @@ export class MetronomeService {
   readonly silentEnabled = signal(false);
   readonly silentOnBars = signal(2);
   readonly silentOffBars = signal(2);
+  readonly randomEnabled = signal(false);
 
   readonly isPlaying = signal(false);
   readonly currentBeat = signal(1);
@@ -46,6 +47,7 @@ export class MetronomeService {
     effect(() => localStorage.setItem('franconomo_silent', String(this.silentEnabled())));
     effect(() => localStorage.setItem('franconomo_sob', String(this.silentOnBars())));
     effect(() => localStorage.setItem('franconomo_sofb', String(this.silentOffBars())));
+    effect(() => localStorage.setItem('franconomo_random', String(this.randomEnabled())));
 
     effect(() => {
       this.beatInterval = 60000 / this.bpm();
@@ -75,6 +77,7 @@ export class MetronomeService {
     this.silentEnabled.set(get('franconomo_silent', 'false') === 'true');
     this.silentOnBars.set(Math.max(1, Number(get('franconomo_sob', '2')) || 2));
     this.silentOffBars.set(Math.max(1, Number(get('franconomo_sofb', '2')) || 2));
+    this.randomEnabled.set(get('franconomo_random', 'false') === 'true');
   }
 
   setFlashHandlers(accent: () => void, normal: () => void) {
@@ -144,12 +147,12 @@ export class MetronomeService {
         this.phase = this.phase === 'silent' ? 'normal' : 'silent';
         this.phaseBarsRemaining =
           this.phase === 'silent'
-            ? this.randomInt(1, this.trainingSilentBars())
-            : this.randomInt(1, this.trainingNormalBars());
+            ? this.randomizeBarCount(this.trainingSilentBars())
+            : this.randomizeBarCount(this.trainingNormalBars());
       } else if (this.mode() === 'silent') {
         this.phase = this.phase === 'on' ? 'off' : 'on';
         this.phaseBarsRemaining =
-          this.phase === 'on' ? this.silentOnBars() : this.silentOffBars();
+          this.phase === 'on' ? this.randomizeBarCount(this.silentOnBars()) : this.randomizeBarCount(this.silentOffBars());
       }
     }
 
@@ -158,13 +161,19 @@ export class MetronomeService {
 
   private updateSilentBeat(): void {
     let silent = false;
-    if (this.mode() === 'training' && this.phase === 'silent') silent = true;
-    if (this.mode() === 'silent' && this.phase === 'off') silent = true;
+    if (this.phase === 'silent') silent = true;
+    if (this.phase === 'off') silent = true;
     this.isSilentBeat.set(silent);
   }
 
   private randomInt(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  private randomizeBarCount(fixed: number): number {
+    if (!this.randomEnabled()) return fixed;
+    const offset = Math.round((Math.random() * 2 - 1) * fixed);
+    return Math.max(1, fixed + offset);
   }
 
   private startTimer(): void {
@@ -188,14 +197,16 @@ export class MetronomeService {
     if (this.isPlaying()) return;
 
     if (this.trainingEnabled()) {
-      this.phase = 'silent';
-      this.phaseBarsRemaining = this.randomInt(1, this.trainingSilentBars());
+      this.phase = 'normal';
+      this.phaseBarsRemaining = this.randomizeBarCount(this.trainingNormalBars());
     } else if (this.silentEnabled()) {
       this.phase = 'on';
-      this.phaseBarsRemaining = this.silentOnBars();
+      this.phaseBarsRemaining = this.randomizeBarCount(this.silentOnBars());
     } else {
       this.phase = 'normal';
     }
+    this.currentBeat.set(0);
+    this.currentBar.set(1);
     this.updateSilentBeat();
 
     this.isPlaying.set(true);
@@ -237,6 +248,10 @@ export class MetronomeService {
     if (enabled) this.mode.set('training');
     else if (this.mode() === 'training') this.mode.set('normal');
     if (this.isPlaying()) this.restartTimer();
+  }
+
+  setRandom(enabled: boolean): void {
+    this.randomEnabled.set(enabled);
   }
 
   setTrainingSilentBars(value: number): void {
