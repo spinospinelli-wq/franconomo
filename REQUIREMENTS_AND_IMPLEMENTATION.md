@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.3
+- **Version:** 1.0.4
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -40,3 +40,24 @@
 ## Validation
 
 Each step must be validated with the user before proceeding to the next.
+
+## Release
+
+Each git commit and push must be preceded by and increment of the release (third element of the semantic version).
+
+## UI Improvements (v1.0.4)
+
+- Repeatable tests added for MetronomeService (`src/app/metronome.service.spec.ts`, 26 tests) using Vitest + jsdom
+- Version `1.0.3` shown to the right of the Franconomo label (`id="app-version"`)
+- Deleted `metrica` and `battito` labels from the UI
+- Beat counter moved to the right of the time signature selector (next to where `metrica` was)
+- Every UI element has a meaningful `id` for reference:
+  - `app-root`, `app-header`, `app-title`, `app-version`
+  - `flash-overlay`
+  - `transport-section`, `play-pause-button`
+  - `bpm-section`, `bpm-display`
+  - `bpm-controls-section`, `bpm-controls-grid`, `bpm-decrement-10`, `bpm-decrement-1`, `bpm-increment-1`, `bpm-increment-10`
+  - `time-signature-section`, `time-signature-row`, `time-signature-selector`, `ts-3-4`, `ts-4-4`
+  - `beat-indicator`, `beat-counter`, `current-bar-display`
+  - `training-section`, `training-card`, `training-header`, `training-label`, `training-toggle`, `training-inputs`, `training-silent-field`, `training-silent-label`, `training-silent-input`, `training-normal-field`, `training-normal-label`, `training-normal-input`, `training-description`
+  - `silent-section`, `silent-card`, `silent-header`, `silent-label`, `silent-toggle`, `silent-inputs`, `silent-on-field`, `silent-on-label`, `silent-on-input`, `silent-off-field`, `silent-off-label`, `silent-off-input`, `silent-description`
