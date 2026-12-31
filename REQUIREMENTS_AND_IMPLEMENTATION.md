@@ -2,10 +2,10 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.2
+- **Version:** 1.0.3
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
-- **Vercel:** Deployed under spinospinelli-wq
+- **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
 - **Stack:** Angular 22.3.2, Tailwind CSS 4, standalone components, TypeScript
 - **Target:** Smartphone webapp (iOS + Android) for elderly shortsighted users
 
