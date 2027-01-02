@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.10
+- **Version:** 1.0.13
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -23,19 +23,9 @@
 | R8 | Mobile-friendly (touch targets, viewport, no zoom, PWA meta tags) | done |
 | R9 | BPM range 40-240 | done |
 | R10 | Settings persisted (localStorage) | done |
+| C001 | Beat indicator moved inside play-pause button | done |
+| C002 | Subdivisions button in place of beat indicator | done |
 
-## Implementation Plan (Steps)
-
-1. **Step 1** - Scaffold Angular project + Tailwind + mobile PWA setup (done)
-2. **Step 2** - Core metronome engine: on/off, sound (Web Audio API), screen flash, BPM timing loop
-3. **Step 3** - BPM display, direct input, +/-1 and +/-10 step buttons
-4. **Step 4** - 3/4 vs 4/4 time signature selector
-5. **Step 5** - Training function (random silent/normal bar cycles)
-6. **Step 6** - Silent mode (user-defined on/off bars)
-7. **Step 7** - Persistence (localStorage) + polish (large UI, a11y)
-8. **Step 8** - Build, lint, test locally
-9. **Step 9** - Git init, commit, GitHub repo creation, push
-10. **Step 10** - Vercel deployment
 
 ## Validation
 
@@ -85,3 +75,34 @@ Each git commit and push must be preceded by and increment of the release (third
 ## UI Improvements (v1.0.10)
 
 - Replaced favicon with a big green "F" icon (favicon.ico + favicon.svg)
+
+## UI Improvements (v1.0.11)
+
+- Moved beat indicator (pie chart) inside play-pause button
+
+## UI Improvements (v1.0.12)
+
+- Added subdivisions button (quarter / two eighths / triplet) cycling on click in the time signature row
+- Subdivisions add quieter off-beat clicks: midpoint for two eighths, 2/3 of the beat for the triplet
+- C002 implemented in MetronomeService (`subdivision` signal + `cycleSubdivision`, off-beat scheduled via audio delay)
+- Fixed off-beat scheduling: beat interval is converted from milliseconds to seconds before being passed to the AudioContext
+- Time signature and subdivision controls share one row, with the note centered within the subdivision button
+
+## UI Improvements (v1.0.13)
+
+- Subdivision icons replaced with inline SVG notes (Unicode glyphs were rendering small/off-center); each SVG is tuned so its ink is centered in the button
+- Two-eighths icon now shows two flagged eighth notes (was quarter+eighth)
+- Triplet icon enlarged (56px, larger "3")
+
+## C001 - Replacement of beat indicator
+
+Move the beat-indicator within the `play-pause-button`. 
+
+## C002 - Subdivisions
+
+In the place left by the beat-indicator, introduce a button diplaying by defalus a single quarter note, after a click two eight notes, after another click a quarter and a eigth with a triplet symbol above, after a further click the original quarter note. Behaviour is as follows:
+- quarter note: exactly as now
+- two eigths: like now, but there is a less loud click on the eigth node between the quarters, subdividing the time interval in two equal intervals 
+- triplet group: like now, but a less loud click at 2/3 of the time between quarters
+
+

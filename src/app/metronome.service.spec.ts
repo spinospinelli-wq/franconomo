@@ -13,6 +13,7 @@ vi.mock('@angular/core', async (importOriginal) => {
 
 class MockAudioContext {
   state = 'running';
+  currentTime = 0;
   resume = vi.fn();
   createOscillator = vi.fn(() => ({
     connect: vi.fn(),
@@ -209,6 +210,50 @@ describe('MetronomeService', () => {
     it('returns min when min equals max', () => {
       const svc: any = service;
       expect(svc.randomInt(5, 5)).toBe(5);
+    });
+  });
+
+  describe('subdivision', () => {
+    it('defaults to quarter notes', () => {
+      expect(service.subdivision()).toBe('quarter');
+    });
+
+    it('cycles quarter -> eighths -> triplet -> quarter', () => {
+      expect(service.subdivision()).toBe('quarter');
+      service.cycleSubdivision();
+      expect(service.subdivision()).toBe('eighths');
+      service.cycleSubdivision();
+      expect(service.subdivision()).toBe('triplet');
+      service.cycleSubdivision();
+      expect(service.subdivision()).toBe('quarter');
+    });
+
+    it('adds an off-beat click for eighths subdivision', () => {
+      service.cycleSubdivision();
+      service.start();
+      const oscillators = (service as any).audioCtx.createOscillator.mock.calls.length;
+      expect(oscillators).toBeGreaterThan(1);
+      service.stop();
+    });
+
+    it('adds an off-beat click for triplet subdivision', () => {
+      service.cycleSubdivision();
+      service.cycleSubdivision();
+      service.start();
+      const oscillators = (service as any).audioCtx.createOscillator.mock.calls.length;
+      expect(oscillators).toBeGreaterThan(1);
+      service.stop();
+    });
+
+    it('schedules off-beats in seconds, not milliseconds', () => {
+      service.setBpm(120); // beatInterval = 500ms
+      service.cycleSubdivision(); // eighths -> offbeat at 250ms
+      service.start();
+      const oscillators = (service as any).audioCtx.createOscillator.mock.results;
+      const secondStart = oscillators[1].value.start.mock.calls[0][0];
+      expect(secondStart).toBeGreaterThan(0);
+      expect(secondStart).toBeLessThan(1);
+      service.stop();
     });
   });
 

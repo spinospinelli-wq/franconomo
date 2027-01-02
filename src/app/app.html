@@ -2,7 +2,7 @@
 
   <header class="mb-4 flex items-center justify-between" id="app-header">
     <h1 class="text-3xl font-bold text-white tracking-tight" id="app-title">Franconomo</h1>
-    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.10</span>
+    <span class="text-slate-400 text-lg font-medium" id="app-version">1.0.13</span>
   </header>
 
   <!-- Flash overlay -->
@@ -18,14 +18,26 @@
     <button
       id="play-pause-button"
       type="button"
-      class="w-full min-h-[100px] rounded-2xl text-5xl font-bold transition-all duration-200"
+      class="w-full min-h-[100px] rounded-2xl text-5xl font-bold transition-all duration-200 flex items-center justify-center gap-4 px-4"
       [class.bg-emerald-600]="!metro.isPlaying()"
       [class.bg-emerald-500]="metro.isPlaying()"
       [class.text-white]="true"
       (click)="metro.toggle()"
       aria-label="Metronome accendi/spegni"
     >
-      {{ metro.isPlaying() ? 'FERMA' : 'AVVIA' }}
+      <span>{{ metro.isPlaying() ? 'FERMA' : 'AVVIA' }}</span>
+      <div id="beat-indicator" class="flex items-center">
+        <div
+          id="beat-counter"
+          class="w-20 h-20 rounded-full flex items-center justify-center shadow-lg"
+        >
+          <svg viewBox="0 0 100 100" class="w-16 h-16">
+            @for (s of pieSlices(); track $index) {
+              <path [attr.d]="s.path" [attr.fill]="metro.isPlaying() && s.active ? s.color : 'black'" />
+            }
+          </svg>
+        </div>
+      </div>
     </button>
   </section>
 
@@ -96,12 +108,12 @@
 
   <!-- Time signature + beat counter -->
   <section class="mb-0" id="time-signature-section">
-    <div class="flex items-center justify-center gap-8" id="time-signature-row">
+    <div class="flex items-center justify-center gap-4" id="time-signature-row">
       <div class="flex border-4 border-slate-700 rounded-2xl bg-slate-900" id="time-signature-selector">
         <button
           id="ts-3-4"
           type="button"
-          class="min-h-[60px] min-w-[100px] text-2xl font-bold text-white transition-colors"
+          class="min-h-[60px] w-[60px] shrink-0 text-lg font-bold text-white transition-colors"
           [class.bg-emerald-600]="metro.timeSignature() === 3"
           [class.bg-slate-900]="metro.timeSignature() !== 3"
           [class.border-b-4]="metro.timeSignature() === 3"
@@ -114,7 +126,7 @@
         <button
           id="ts-4-4"
           type="button"
-          class="min-h-[60px] min-w-[100px] text-2xl font-bold text-white transition-colors"
+          class="min-h-[60px] min-w-[56px] flex-1 text-xl font-bold text-white transition-colors"
           [class.bg-emerald-600]="metro.timeSignature() === 4"
           [class.bg-slate-900]="metro.timeSignature() !== 4"
           [class.border-b-4]="metro.timeSignature() === 4"
@@ -126,18 +138,49 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-3" id="beat-indicator">
-         <div
-           id="beat-counter"
-           class="w-24 h-24 rounded-full flex items-center justify-center shadow-lg"
-         >
-         <svg viewBox="0 0 100 100" class="w-20 h-20">
-           @for (s of pieSlices(); track $index) {
-             <path [attr.d]="s.path" [attr.fill]="metro.isPlaying() && s.active ? s.color : 'black'" />
-           }
-         </svg>
-       </div>
-     </div>
+      <button
+        id="subdivisions-button"
+        type="button"
+        class="w-[140px] min-h-[72px] rounded-2xl bg-slate-900 border-4 border-slate-700 text-white flex items-center justify-center"
+        [class.border-emerald-500]="metro.subdivision() !== 'quarter'"
+        (click)="metro.cycleSubdivision()"
+        aria-label="Suddivisione"
+      >
+        @switch (metro.subdivision()) {
+          @case ('quarter') {
+            <svg viewBox="0 0 100 100" class="h-12 w-12 text-white" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(10,-0.75)">
+                <ellipse cx="40" cy="76" rx="19" ry="13" fill="currentColor" stroke="none" transform="rotate(-20 40 76)"/>
+                <line x1="55" y1="70" x2="55" y2="14"/>
+              </g>
+            </svg>
+          }
+          @case ('eighths') {
+            <svg viewBox="0 0 100 100" class="h-12 w-12 text-white" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(-5,-3)">
+                <ellipse cx="34" cy="78" rx="16" ry="11" fill="currentColor" stroke="none" transform="rotate(-20 34 78)"/>
+                <line x1="47" y1="72" x2="47" y2="20"/>
+                <path d="M47 20 Q60 28 54 48"/>
+                <ellipse cx="70" cy="78" rx="16" ry="11" fill="currentColor" stroke="none" transform="rotate(-20 70 78)"/>
+                <line x1="83" y1="72" x2="83" y2="30"/>
+                <path d="M83 30 Q96 38 90 58"/>
+              </g>
+            </svg>
+          }
+          @case ('triplet') {
+            <svg viewBox="0 0 100 100" class="h-14 w-14 text-white" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="translate(-3.5,8)">
+                <ellipse cx="32" cy="78" rx="15" ry="10" fill="currentColor" stroke="none" transform="rotate(-20 32 78)"/>
+                <line x1="44" y1="72" x2="44" y2="24"/>
+                <ellipse cx="66" cy="78" rx="15" ry="10" fill="currentColor" stroke="none" transform="rotate(-20 66 78)"/>
+                <line x1="79" y1="72" x2="79" y2="34"/>
+                <path d="M79 34 Q92 42 86 62"/>
+                <text x="50" y="14" font-size="26" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">3</text>
+              </g>
+            </svg>
+          }
+        }
+      </button>
     </div>
   </section>
 

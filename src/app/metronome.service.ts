@@ -2,6 +2,7 @@ import { effect, Injectable, signal } from '@angular/core';
 
 export type TimeSignature = 3 | 4;
 export type MetroMode = 'normal' | 'training' | 'silent';
+export type Subdivision = 'quarter' | 'eighths' | 'triplet';
 
 @Injectable({ providedIn: 'root' })
 export class MetronomeService {
@@ -11,6 +12,7 @@ export class MetronomeService {
   readonly bpm = signal(100);
   readonly timeSignature = signal<TimeSignature>(4);
   readonly mode = signal<MetroMode>('normal');
+  readonly subdivision = signal<Subdivision>('quarter');
 
   readonly trainingEnabled = signal(false);
   readonly trainingSilentBars = signal(4);
@@ -92,7 +94,7 @@ export class MetronomeService {
     this.onNormalFlash = normal;
   }
 
-  private playSound(accent: boolean): void {
+  private playSound(accent: boolean, delay = 0, volume = 0.35): void {
     try {
       const ctx = this.audioCtx;
       if (ctx.state === 'suspended') ctx.resume();
@@ -102,10 +104,10 @@ export class MetronomeService {
       gain.connect(ctx.destination);
 
       const freq = accent ? 880 : 440;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      const now = ctx.currentTime + delay;
+      osc.frequency.setValueAtTime(freq, now);
 
-      const now = ctx.currentTime;
-      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.setValueAtTime(volume, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
 
       osc.start(now);
@@ -141,6 +143,13 @@ export class MetronomeService {
     if (!silent) {
       this.playSound(accent);
       this.flash(accent);
+
+      const subdivision = this.subdivision();
+      if (subdivision === 'eighths') {
+        this.playSound(false, this.beatInterval / 2000, 0.15);
+      } else if (subdivision === 'triplet') {
+        this.playSound(false, (this.beatInterval * 2) / 3000, 0.15);
+      }
     }
   }
 
@@ -274,6 +283,12 @@ export class MetronomeService {
   setTimeSignature(sig: TimeSignature): void {
     this.timeSignature.set(sig);
     if (this.isPlaying()) this.currentBeat.set(1);
+  }
+
+  cycleSubdivision(): void {
+    const order: Subdivision[] = ['quarter', 'eighths', 'triplet'];
+    const current = order.indexOf(this.subdivision());
+    this.subdivision.set(order[(current + 1) % order.length]);
   }
 
   setTraining(enabled: boolean): void {
