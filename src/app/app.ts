@@ -50,7 +50,9 @@ export class App implements AfterViewInit {
 
   pieSlices() {
     const n = this.metro.timeSignature();
-    const colors = ['red', 'green', 'orange', 'azure'];
+    const colors = this.metro.timeSignature() === 3
+      ? ['red', '#5274c5', '#dc6a44']
+      : ['red', '#5274c5', '#dc6a44', '#1d6f34'];
     const cur = this.metro.currentBeat();
     const r = 40;
     const cx = 50;

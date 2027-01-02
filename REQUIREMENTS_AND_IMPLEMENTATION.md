@@ -2,7 +2,7 @@
 
 ## Project
 - **Name:** franconomo
-- **Version:** 1.0.13
+- **Version:** 1.0.14
 - **Location:** /home/spinelli/projects/franconomo
 - **GitHub repo:** https://github.com/spinospinelli-wq/franconomo (public)
 - **Vercel:** Deployed under spinospinelli-wq as `https://franconomo.vercel.app`
@@ -105,4 +105,16 @@ In the place left by the beat-indicator, introduce a button diplaying by defalus
 - two eigths: like now, but there is a less loud click on the eigth node between the quarters, subdividing the time interval in two equal intervals 
 - triplet group: like now, but a less loud click at 2/3 of the time between quarters
 
+## c003 - beat indicator
+
+For 4/4 , the colours should be 
+ 1 => red
+ 2 => pale blue
+ 3 => yellow
+ 4 => pale green
+ 
+
+## UI Improvements (v1.0.14)
+
+- Beat indicator uses per-beat colours: 4/4 is red, #5274c5, #dc6a44, #1d6f34; 3/4 uses the first three
 
