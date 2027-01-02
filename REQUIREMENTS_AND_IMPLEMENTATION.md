@@ -118,3 +118,6 @@ For 4/4 , the colours should be
 
 - Beat indicator uses per-beat colours: 4/4 is red, #5274c5, #dc6a44, #1d6f34; 3/4 uses the first three
 
+## Known bugs
+
+- b001: the `currrent-bar-display` overflows outside the area of `bpm-display`. Same fate to the unnamed div (name it!) that displays the random variations
